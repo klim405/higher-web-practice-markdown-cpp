@@ -5,6 +5,7 @@ set(SOURCES
         scanner.cpp
         utils.cpp
 )
+
 set(HEADERS
         inline_parser.h
         renderer.h
