@@ -11,15 +11,14 @@ namespace converter {
         HTMLRenderer renderer(os);
         renderer.OpenDocument();
 
-        while (scanner.HasNextBlock()) {
-            Block block = scanner.ReadNextBlock();
-            renderer.OpenTag(block.type, block.args);
+        for (auto block = scanner.ReadNextBlock(); block.has_value(); block = scanner.ReadNextBlock()) {
+            renderer.OpenTag(block->type, block->args);
 
-            if (block.type == BlockType::ORDERED_LIST_ITEM || block.type == BlockType::UNORDERED_LIST_ITEM) {
+            if (block->type == BlockType::ORDERED_LIST_ITEM || block->type == BlockType::UNORDERED_LIST_ITEM) {
                 renderer.OpenTag(BlockType::PARAGRAPH, {});
             }
 
-            auto inline_blocks = ParseInline(block.content);
+            auto inline_blocks = ParseInline(block->content);
 
             for (const auto& inline_block : inline_blocks) {
                 if (inline_block.type == BlockType::TEXT) {
@@ -31,7 +30,7 @@ namespace converter {
                 renderer.CloseTag();
             }
 
-            if (block.type == BlockType::ORDERED_LIST_ITEM || block.type == BlockType::UNORDERED_LIST_ITEM) {
+            if (block->type == BlockType::ORDERED_LIST_ITEM || block->type == BlockType::UNORDERED_LIST_ITEM) {
                 renderer.CloseTag();
             }
 

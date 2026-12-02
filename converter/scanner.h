@@ -16,9 +16,7 @@ namespace converter {
     public:
         explicit Scanner(std::istream& input) : input_(input) {}
 
-        [[nodiscard]] bool HasNextBlock() const;
-
-        Block ReadNextBlock();
+        std::optional<Block> ReadNextBlock();
 
     private:
         std::istream& input_;
