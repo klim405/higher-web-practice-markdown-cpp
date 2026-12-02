@@ -26,7 +26,7 @@ namespace converter {
                     renderer.PutContent(block.content);
                     continue;
                 }
-                renderer.OpenBlock(inline_block.type, {}); // todo: fix
+                renderer.OpenBlock(inline_block.type, {inline_block.url});
                 renderer.PutContent(inline_block.content);
                 renderer.CloseBlock();
             }
