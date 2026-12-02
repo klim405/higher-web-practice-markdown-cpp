@@ -10,11 +10,11 @@ namespace converter {
                    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
                    "<title>Markdown Converter</title>\n"
                    "<style>";
-        output_ << "</style>\n</head>\n<body>\n";
+        output_ << "</style>\n</head>\n<body>";
         }
 
     void HTMLRenderer::CloseDocument() const {
-        output_ << "</body>\n</html>";
+        output_ << "\n</body>\n</html>";
     }
 
     std::string GetListTagName(BlockType type) {
@@ -105,6 +105,9 @@ namespace converter {
 
 
     void HTMLRenderer::PrintOpeningLiteral(const std::string& name, const std::string& args ) {
+        if (opened_tags_.size() == 1) {
+            output_ << "\n    ";
+        }
         output_ << '<' << name;
         if (!args.empty()) {
             output_ << " " << args;
