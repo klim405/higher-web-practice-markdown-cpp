@@ -8,7 +8,7 @@
 
 
 namespace converter {
-    void ConvertMarkDownToHtml(std::istream& is, std::ostream os) {
+    void ConvertMarkDownToHtml(std::istream& is, std::ostream& os) {
         Renderer renderer(os);
 
         InlineParser parser(

@@ -6,6 +6,7 @@
 namespace converter {
     enum class BlockType {
         // Блочные элементы
+        QUOTE,
         HEADER,
         ORDERED_LIST,
         UNORDERED_LIST,
@@ -20,9 +21,9 @@ namespace converter {
 
     struct Block {
         BlockType type;
-        std::string_view content;
-        std::vector<std::string_view> args;
+        std::string content;
+        std::vector<std::string> args;
     };
 
-    void ConvertMarkDownToHtml(std::istream& is, std::ostream os);
+    void ConvertMarkDownToHtml(std::istream& is, std::ostream& os);
 }

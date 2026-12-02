@@ -17,5 +17,6 @@ namespace converter {
 
     private:
         std::ostream& os_;
+        std::stack<std::string> opened_tags;
     };
 }

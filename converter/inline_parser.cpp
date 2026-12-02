@@ -2,8 +2,8 @@
 
 namespace converter {
 
-void InlineParser::ParseLine(std::string_view line) {
-    // todo: Написать реализацию
-}
+    void InlineParser::ParseLine(std::string_view line) {
+
+    }
 
 }
