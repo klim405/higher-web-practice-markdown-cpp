@@ -3,18 +3,29 @@
 #include <regex>
 
 namespace converter {
-    void Renderer::OpenDocument() const {
+    void HTMLRenderer::OpenDocument() const {
         output_ << "<!DOCTYPE html>\n"
                    "<html lang=\"ru\">\n"
                    "<head>\n<meta charset=\"UTF-8\">\n"
                    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
                    "<title>Markdown Converter</title>\n"
                    "<style>";
-        output_ << "</style>\n</head>\n<body>";
+        output_ << "</style>\n</head>\n<body>\n";
         }
 
-    void Renderer::CloseDocument() const {
+    void HTMLRenderer::CloseDocument() const {
         output_ << "</body>\n</html>";
+    }
+
+    std::string GetListTagName(BlockType type) {
+        switch (type) {
+            case BlockType::ORDERED_LIST_ITEM:
+                return "ol";
+            case BlockType::UNORDERED_LIST_ITEM:
+                return "ul";
+            default:
+                return "div";
+        }
     }
 
     std::string GetTagName(BlockType type) {
@@ -50,45 +61,58 @@ namespace converter {
         return result;
     }
 
-    void Renderer::OpenList(BlockType type) {
-        if (opened_tags_.empty() || opened_tags_.back() != "ul" || opened_tags_.back() != "ol") {
-            if (type == BlockType::ORDERED_LIST_ITEM) {
-                opened_tags_.emplace_back("ol");
+    void HTMLRenderer::OpenList(BlockType type) {
+        const auto list_tag = GetListTagName(type);
+        if (!opened_tags_.empty() && (opened_tags_.back() == "ol" || opened_tags_.back() == "ul")) {
+            if (opened_tags_.back() != list_tag) {
+                CloseTag();
             } else {
-                opened_tags_.emplace_back("ul");
+                return;
             }
-            output_ << '<' << opened_tags_.back() << '>';
         }
+        opened_tags_.push_back(list_tag);
+        PrintOpeningLiteral(opened_tags_.back(), "");
     }
 
-    void Renderer::OpenBlock(BlockType type, const std::vector<std::string>& args) {
-        // if (type == BlockType::ORDERED_LIST_ITEM || type == BlockType::UNORDERED_LIST_ITEM) {
-        //     if (last_closed_ != "li") {
-        //         OpenList(type);
-        //     }
-        // } else if (last_closed_ == "li") {
-        //     CloseBlock();
-        // }
+    void HTMLRenderer::OpenTag(BlockType type, const std::vector<std::string>& args) {
+        if (type == BlockType::ORDERED_LIST_ITEM || type == BlockType::UNORDERED_LIST_ITEM) {
+            OpenList(type);
+        } else if (last_closed_ == "li") {
+            CloseTag();
+        }
 
+        std::string tag_args;
         opened_tags_.emplace_back(GetTagName(type));
         if (type == BlockType::HEADING) {
             opened_tags_.back() += args[0];
         }
         if (type == BlockType::LINK) {
-            output_ << '<' << opened_tags_.back() << " href=\"" << args[0] << '"' << '>';
-        } else {
-            output_ << '<' << opened_tags_.back() << '>';
+            tag_args = "href=\"" + args[0] + '"';
         }
-        output_ << std::flush; // todo: remoe
+
+        PrintOpeningLiteral(opened_tags_.back(), tag_args);
     }
 
-    void Renderer::PutContent(const std::string& content) {
+    void HTMLRenderer::WriteTagBody(const std::string& content) const {
         output_ << EscapeHtml(content);
     }
 
-    void Renderer::CloseBlock() {
-        output_ << "</" << opened_tags_.back() << '>';
+    void HTMLRenderer::CloseTag() {
+        PrintClosingLiteral(opened_tags_.back());
         last_closed_ = opened_tags_.back();
         opened_tags_.pop_back();
+    }
+
+
+    void HTMLRenderer::PrintOpeningLiteral(const std::string& name, const std::string& args ) {
+        output_ << '<' << name;
+        if (!args.empty()) {
+            output_ << " " << args;
+        }
+        output_ << ">";
+    }
+
+    void HTMLRenderer::PrintClosingLiteral(const std::string& name) {
+        output_ << "</" << name << ">";
     }
 }

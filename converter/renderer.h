@@ -7,21 +7,24 @@
 #include "utils.h"
 
 namespace converter {
-    class Renderer {
+    class HTMLRenderer {
     public:
-        explicit Renderer(std::ostream& output) : output_(output) {}
+        explicit HTMLRenderer(std::ostream& output) : output_(output) {}
 
         void OpenDocument() const;
 
         void CloseDocument() const;
 
-        void OpenBlock(BlockType type, const std::vector<std::string>& args);
+        void OpenTag(BlockType type, const std::vector<std::string>& args);
 
-        void PutContent(const std::string& content);
+        void WriteTagBody(const std::string& content) const;
 
-        void CloseBlock();
+        void CloseTag();
 
     private:
+        void PrintOpeningLiteral(const std::string& name, const std::string& args);
+        void PrintClosingLiteral(const std::string& name);
+
         void OpenList(BlockType type);
 
     private:

@@ -5,7 +5,7 @@
 namespace converter {
 
     bool Check(const std::string& pattern, const std::string& line, std::smatch& matches) {
-        std::regex regex_pattern(pattern);
+        const std::regex regex_pattern(pattern);
         return std::regex_match(line, matches, regex_pattern);
     }
 
@@ -47,7 +47,7 @@ namespace converter {
                 });
             } else if (Check("^(\\-|\\*)\\s+(.*)$", line, results)) {
                 processed_blocks_.push({
-                    BlockType::ORDERED_LIST_ITEM,
+                    BlockType::UNORDERED_LIST_ITEM,
                     results.str(2),
                     {}
                 });
@@ -63,9 +63,6 @@ namespace converter {
                     continue;
                 }
             }
-            return PopBlock();
-        }
-        if (!processed_blocks_.empty()) {
             return PopBlock();
         }
         return PopBlock();

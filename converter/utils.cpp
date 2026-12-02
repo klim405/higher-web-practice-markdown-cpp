@@ -8,34 +8,34 @@
 namespace converter {
     void ConvertMarkdownToHTML(std::istream& is, std::ostream& os) {
         Scanner scanner(is);
-        Renderer renderer(os);
+        HTMLRenderer renderer(os);
         renderer.OpenDocument();
 
         while (scanner.HasNextBlock()) {
             Block block = scanner.ReadNextBlock();
-            renderer.OpenBlock(block.type, block.args);
+            renderer.OpenTag(block.type, block.args);
 
             if (block.type == BlockType::ORDERED_LIST_ITEM || block.type == BlockType::UNORDERED_LIST_ITEM) {
-                renderer.OpenBlock(BlockType::PARAGRAPH, {});
+                renderer.OpenTag(BlockType::PARAGRAPH, {});
             }
 
             auto inline_blocks = ParseInline(block.content);
 
             for (const auto& inline_block : inline_blocks) {
                 if (inline_block.type == BlockType::TEXT) {
-                    renderer.PutContent(block.content);
+                    renderer.WriteTagBody(inline_block.content);
                     continue;
                 }
-                renderer.OpenBlock(inline_block.type, {inline_block.url});
-                renderer.PutContent(inline_block.content);
-                renderer.CloseBlock();
+                renderer.OpenTag(inline_block.type, {inline_block.url});
+                renderer.WriteTagBody(inline_block.content);
+                renderer.CloseTag();
             }
 
             if (block.type == BlockType::ORDERED_LIST_ITEM || block.type == BlockType::UNORDERED_LIST_ITEM) {
-                renderer.CloseBlock();
+                renderer.CloseTag();
             }
 
-            renderer.CloseBlock();
+            renderer.CloseTag();
         }
 
         renderer.CloseDocument();
